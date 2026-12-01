@@ -106,6 +106,10 @@ npm start
 
 Open **http://localhost:3000** — the React app proxies API calls to `http://127.0.0.1:8000`.
 
+### Azure deployment
+
+The GitHub Actions workflow builds the React frontend into the backend deployment. FastAPI serves the frontend at `/` and keeps the API under `/api`, so both use the same Azure App Service URL. Push the changes to `main` and wait for the workflow to complete before opening the site.
+
 ---
 
 ## 🧪 Running Tests

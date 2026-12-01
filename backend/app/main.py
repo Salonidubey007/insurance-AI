@@ -1,8 +1,12 @@
 """FastAPI application entry point for InsureAI."""
 import logging
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
 from app.csv_store import initialize_store
@@ -14,6 +18,8 @@ from app.api import (
 )
 
 settings = get_settings()
+FRONTEND_BUILD_DIR = Path(__file__).resolve().parent / "static"
+FRONTEND_INDEX = FRONTEND_BUILD_DIR / "index.html"
 
 logging.basicConfig(
     level=logging.INFO,
@@ -87,4 +93,30 @@ async def health_check():
 
 @app.get("/", tags=["Root"])
 async def root():
+    if FRONTEND_INDEX.is_file():
+        return FileResponse(FRONTEND_INDEX)
     return {"message": f"Welcome to {settings.APP_NAME} API. Visit /api/docs for documentation."}
+
+
+if (FRONTEND_BUILD_DIR / "static").is_dir():
+    app.mount(
+        "/static",
+        StaticFiles(directory=FRONTEND_BUILD_DIR / "static"),
+        name="frontend-static",
+    )
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+async def serve_frontend(full_path: str):
+    if full_path == "api" or full_path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="Not Found")
+
+    requested_file = (FRONTEND_BUILD_DIR / full_path).resolve()
+    if (
+        requested_file.is_relative_to(FRONTEND_BUILD_DIR.resolve())
+        and requested_file.is_file()
+    ):
+        return FileResponse(requested_file)
+    if FRONTEND_INDEX.is_file():
+        return FileResponse(FRONTEND_INDEX)
+    raise HTTPException(status_code=404, detail="Not Found")

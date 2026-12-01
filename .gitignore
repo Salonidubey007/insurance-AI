@@ -35,6 +35,7 @@ backend/insureai.db
 node_modules/
 frontend/node_modules/
 frontend/build/
+backend/app/static/
 frontend/.cache/
 npm-debug.log*
 yarn-debug.log*
