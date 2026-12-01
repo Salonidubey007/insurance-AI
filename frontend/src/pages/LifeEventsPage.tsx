@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import {
-  Alert, Box, Button, Card, CardContent, CircularProgress, Divider, Grid,
-  MenuItem, Paper, Select, Stack, TextField, Typography, Chip, List, ListItem, ListItemIcon, ListItemText
+  Alert, Box, Button, Card, CircularProgress, Grid,
+  MenuItem, Paper, Select, Stack, TextField, Typography, List, ListItem, ListItemIcon, ListItemText
 } from '@mui/material';
 import EventIcon from '@mui/icons-material/Event';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import Layout from '../components/Layout/Navbar';
 import { simulationApi } from '../api/client';
-import { useAuth } from '../context/AuthContext';
 
 const EVENTS = [
   { key: 'marriage', label: '💍 Marriage' },
@@ -25,7 +23,6 @@ const money = (val: number | null | undefined) =>
   val == null ? '—' : `₹${Math.round(val).toLocaleString('en-IN')}`;
 
 const LifeEventsPage: React.FC = () => {
-  const { t } = useAuth();
   const [selectedEvent, setSelectedEvent] = useState('marriage');
   const [loanAmount, setLoanAmount] = useState('5000000');
   const [salaryHike, setSalaryHike] = useState('30');

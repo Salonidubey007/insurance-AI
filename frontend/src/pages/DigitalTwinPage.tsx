@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Alert, Box, Button, Card, CardContent, CircularProgress, Divider, Grid,
+  Alert, Box, Card, CircularProgress, Divider, Grid,
   Paper, Stack, Typography, Chip, LinearProgress
 } from '@mui/material';
 import MemoryIcon from '@mui/icons-material/Memory';
-import TimelineIcon from '@mui/icons-material/Timeline';
 import InsightsIcon from '@mui/icons-material/Insights';
 import Layout from '../components/Layout/Navbar';
 import { simulationApi } from '../api/client';

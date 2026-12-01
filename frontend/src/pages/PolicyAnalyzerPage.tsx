@@ -10,12 +10,10 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
-import VerifiedIcon from '@mui/icons-material/Verified';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import SendIcon from '@mui/icons-material/Send';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
-import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import Layout from '../components/Layout/Navbar';
 import { policyApi } from '../api/client';
 

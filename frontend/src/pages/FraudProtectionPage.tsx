@@ -1,27 +1,22 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  Alert, Box, Button, Card, CardContent, Chip, CircularProgress, Divider, Grid,
+  Alert, Box, Button, Card, Chip, CircularProgress, Divider, Grid,
   Paper, Stack, Tab, Tabs, TextField, Typography, List, ListItem, ListItemIcon, ListItemText,
-  Accordion, AccordionSummary, AccordionDetails
 } from '@mui/material';
 import ShieldIcon from '@mui/icons-material/Shield';
 import PolicyIcon from '@mui/icons-material/Policy';
 import HealthAndSafetyIcon from '@mui/icons-material/HealthAndSafety';
-import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import SmartToyOutlinedIcon from '@mui/icons-material/SmartToyOutlined';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import PhoneInTalkIcon from '@mui/icons-material/PhoneInTalk';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined';
 import Layout from '../components/Layout/Navbar';
 import { fraudApi } from '../api/client';
-import { useAuth } from '../context/AuthContext';
 import { FraudCheckResult, PolicyAuthenticityResult } from '../types';
 import { useLocation } from 'react-router-dom';
 
 const FraudProtectionPage: React.FC = () => {
-  const { t } = useAuth();
   const location = useLocation();
 
   const initialTab =
@@ -42,16 +37,8 @@ const FraudProtectionPage: React.FC = () => {
   });
   const [policyResult, setPolicyResult] = useState<PolicyAuthenticityResult | null>(null);
 
-  // Safety guidance
-  const [guidance, setGuidance] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    fraudApi.education()
-      .then(({ data }) => setGuidance(data.guidance_keys))
-      .catch(() => {});
-  }, []);
 
   const submitFraudCheck = async (e: React.FormEvent) => {
     e.preventDefault();

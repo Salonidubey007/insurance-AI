@@ -4,16 +4,10 @@ import {
   Grid, LinearProgress, List, ListItem, ListItemIcon, ListItemText, Paper,
   Stack, Typography, alpha,
 } from '@mui/material';
-import TimelineIcon from '@mui/icons-material/Timeline';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
-import HealthAndSafetyOutlinedIcon from '@mui/icons-material/HealthAndSafetyOutlined';
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
-import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
-import HourglassEmptyOutlinedIcon from '@mui/icons-material/HourglassEmptyOutlined';
 import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout/Navbar';
 import { simulationApi } from '../api/client';
