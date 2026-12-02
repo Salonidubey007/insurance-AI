@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     DEBUG: bool = False
     SECRET_KEY: str = "local-demo-key-change-before-sharing"
     ALGORITHM: str = "HS256"
+    DATABASE_URL: str | None = None
+    INSUREAI_DATA_DIR: str | None = None
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     EMAIL_OTP_REQUIRED: bool = False

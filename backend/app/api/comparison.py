@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from app import csv_store
+from app.db import store
 from app.schemas.comparison import CompareRequest, CompareResponse, PolicyCompareItem
 from app.api.deps import get_current_active_user
 from app.services.affordability import AffordabilityService
@@ -21,7 +21,7 @@ async def compare_policies(
     # ── Fetch each requested policy ──────────────────────────────────────────
     policies = []
     for pid in request.policy_ids:
-        policy = csv_store.get_policy(pid)
+        policy = store.get_policy(pid)
         if not policy:
             raise HTTPException(status_code=404, detail=f"Policy {pid} not found")
         if not policy.get("is_active", True):

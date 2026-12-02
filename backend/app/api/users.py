@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from app import csv_store
+from app.db import store
 from app.schemas.user import UserProfile, UserResponse
 from app.api.deps import get_current_active_user
 
@@ -11,7 +11,7 @@ async def update_profile(
     profile: UserProfile,
     current_user: dict = Depends(get_current_active_user),
 ):
-    user = csv_store.update_user(
+    user = store.update_user(
         current_user["id"],
         profile.model_dump(exclude_unset=True),
     )

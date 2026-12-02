@@ -1,5 +1,5 @@
 import pytest
-from app import csv_store
+from app.db import store
 
 
 @pytest.mark.asyncio
@@ -26,7 +26,7 @@ async def test_health_journey_uses_selected_product_type_and_budget(client, test
     )
     assert all(item["insurance_budget"] == 15000 for item in data["recommendations"])
     assert all(item["severity_label"] == "Moderate" for item in data["recommendations"])
-    audits = csv_store.list_recommendation_audits(test_user["user"]["id"])
+    audits = store.list_recommendation_audits(test_user["user"]["id"])
     assert audits[0]["final_ranked_policies"] == [
         item["policy_id"] for item in data["recommendations"]
     ]

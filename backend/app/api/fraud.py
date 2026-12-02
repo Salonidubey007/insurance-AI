@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from typing import Any, Optional
 
-from app import csv_store
+from app.db import store
 from app.api.deps import get_current_active_user
 from app.schemas.fraud import FraudCheckRequest, PolicyAuthenticityRequest
 from app.services.fraud.fraud_detector import FraudDetector
@@ -78,7 +78,7 @@ async def check_scam_signals(
             result["ai_investigation"] = llm_res["ai_investigation"]
             result["has_llm_analysis"] = True
 
-    csv_store.add_fraud_check(
+    store.add_fraud_check(
         int(current_user["id"]),
         {"check_type": "message_screen", "result": result},
     )
@@ -92,7 +92,7 @@ async def check_policy_details(
 ):
     known_providers = {
         str(policy.get("provider"))
-        for policy in csv_store.list_policies()
+        for policy in store.list_policies()
         if policy.get("provider")
     }
     result = PolicyAuthenticityService.assess(
@@ -103,7 +103,7 @@ async def check_policy_details(
         description=request.description,
         known_providers=known_providers,
     )
-    csv_store.add_fraud_check(
+    store.add_fraud_check(
         int(current_user["id"]),
         {"check_type": "policy_consistency", "result": result},
     )

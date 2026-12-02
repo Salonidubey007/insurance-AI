@@ -1,12 +1,15 @@
-"""Verification script for InsureAI Advanced Recommendation Engine."""
+"""Manual verification script for the advanced recommendation engine."""
 from app.recommender import (
     calculate_advanced_hlv,
     calculate_affordability_and_budget,
     recommend
 )
-from app import csv_store
+from app.db import store
+from app.db.store import initialize_store
 
-policies = csv_store.list_policies()
+initialize_store()
+
+policies = store.list_policies()
 print(f"Total active policies available: {len(policies)}")
 
 # ─────────────────────────────────────────────────────────────────────────────

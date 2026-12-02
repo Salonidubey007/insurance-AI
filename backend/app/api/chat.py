@@ -2,7 +2,7 @@ import uuid
 
 from fastapi import APIRouter, Depends
 
-from app import csv_store
+from app.db import store
 from app.api.deps import get_current_active_user
 from app.recommender import recommend
 from app.schemas.chat import ChatRequest, ChatResponse
@@ -78,7 +78,7 @@ async def chat_with_advisor(
         )
 
     user_for_ranking = {**current_user, "insurance_goals": request.message}
-    policies = csv_store.list_policies()
+    policies = store.list_policies()
     recommendations = recommend(user_for_ranking, policies, top_k=3)
     category = (
         _CATEGORY_HI.get(classification.category, classification.category)
@@ -111,7 +111,7 @@ async def ask_insurance_copilot(
     current_user: dict = Depends(get_current_active_user),
 ):
     from app.services.copilot import InsuranceCopilotService
-    policies = csv_store.list_policies()
+    policies = store.list_policies()
     recommendations = recommend(current_user, policies, top_k=5)
     return InsuranceCopilotService.answer(
         user=current_user,

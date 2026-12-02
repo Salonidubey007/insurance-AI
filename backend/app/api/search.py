@@ -1,7 +1,7 @@
 import re
 from typing import List
 from fastapi import APIRouter, Depends, Query
-from app import csv_store
+from app.db import store
 from app.schemas.policy import PolicyResponse
 from app.api.deps import get_current_active_user
 
@@ -16,7 +16,7 @@ async def search_policies(
 ):
     terms = set(re.findall(r"\w+", query.casefold()))
     ranked = []
-    for policy in csv_store.list_policies():
+    for policy in store.list_policies():
         if not policy["is_active"]:
             continue
         text = " ".join(

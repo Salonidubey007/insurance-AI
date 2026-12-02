@@ -1,6 +1,6 @@
 """Tests for the recommendation engine endpoint."""
 import pytest
-from app import csv_store
+from app.db import store
 
 
 @pytest.mark.asyncio
@@ -68,7 +68,7 @@ async def test_recommendations_use_bundled_csv_catalogue(client, test_user):
         value is None or 0.0 <= value <= 1.0
         for value in first["score_breakdown"].values()
     )
-    assert csv_store.list_recommendation_audits(test_user["user"]["id"])
+    assert store.list_recommendation_audits(test_user["user"]["id"])
 
 
 @pytest.mark.asyncio

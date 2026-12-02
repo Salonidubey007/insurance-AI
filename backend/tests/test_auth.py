@@ -1,6 +1,6 @@
 """Tests for authentication endpoints."""
 import pytest
-from app import csv_store
+from app.db import store
 from app.config import get_settings
 from app.services.email_otp import EmailOtpService
 import app.services.email_otp as email_otp_module
@@ -34,15 +34,14 @@ async def test_register_persists_customer_profile_type(client):
 
 
 @pytest.mark.asyncio
-async def test_register_persists_password_hash_to_local_csv(client):
+async def test_register_persists_password_hash_to_database(client):
     await client.post(
         "/api/auth/register",
         json={"email": "saved@insureai.com", "password": "Secure@123"},
     )
-    saved_user = csv_store.get_user_by_email("saved@insureai.com")
+    saved_user = store.get_user_by_email("saved@insureai.com")
     assert saved_user is not None
     assert saved_user["hashed_password"] != "Secure@123"
-    assert (csv_store.DATA_DIR / "users.csv").exists()
 
 
 @pytest.mark.asyncio

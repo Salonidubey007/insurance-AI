@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, status
-from app import csv_store
+from app.db import store
+from app.db.store import DuplicateUserError
 from app.config import get_settings
 from app.schemas.user import (
     LoginOtpChallenge,
@@ -20,22 +21,25 @@ router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def register(user_data: UserCreate):
-    if csv_store.get_user_by_email(str(user_data.email)):
+    if store.get_user_by_email(str(user_data.email)):
         raise HTTPException(status_code=400, detail="Email already registered")
-    return csv_store.add_user({
-        "email": str(user_data.email).casefold(),
-        "hashed_password": get_password_hash(user_data.password),
-        "full_name": user_data.full_name,
-        "user_type": user_data.user_type,
-        "dependents": 0,
-        "risk_appetite": "Medium",
-        "role": "user",
-        "is_active": True,
-    })
+    try:
+        return store.add_user({
+            "email": str(user_data.email).casefold(),
+            "hashed_password": get_password_hash(user_data.password),
+            "full_name": user_data.full_name,
+            "user_type": user_data.user_type,
+            "dependents": 0,
+            "risk_appetite": "Medium",
+            "role": "user",
+            "is_active": True,
+        })
+    except DuplicateUserError as exc:
+        raise HTTPException(status_code=400, detail="Email already registered") from exc
 
 @router.post("/login", response_model=Token | LoginOtpChallenge)
 async def login(credentials: UserLogin):
-    user = csv_store.get_user_by_email(str(credentials.email))
+    user = store.get_user_by_email(str(credentials.email))
     if not user or not verify_password(credentials.password, user["hashed_password"]):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     if not user["is_active"]:
@@ -64,7 +68,7 @@ async def login(credentials: UserLogin):
 @router.post("/verify-otp", response_model=Token)
 async def verify_login_otp(verification: LoginOtpVerification):
     email = str(verification.email).casefold()
-    user = csv_store.get_user_by_email(email)
+    user = store.get_user_by_email(email)
     if not user or not user["is_active"]:
         raise HTTPException(status_code=401, detail="Invalid or expired verification code")
     if not EmailOtpService.verify_login_code(email, verification.code):

@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
-from app import csv_store
+from app.db import store
 from app.schemas.recommendation import (
     LifeEstimateRequest,
     RecommendationRequest,
@@ -69,7 +69,7 @@ async def get_recommendations(
     user_id = current_user["id"]
     recommendations = recommend(
         user=current_user,
-        policies=csv_store.list_policies(),
+        policies=store.list_policies(),
         top_k=request.top_k,
     )
 

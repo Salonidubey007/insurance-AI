@@ -1,6 +1,6 @@
 import pytest
 
-from app import csv_store
+from app.db import store
 
 
 POLICY = {
@@ -16,8 +16,8 @@ POLICY = {
 
 @pytest.mark.asyncio
 async def test_company_admin_submission_requires_review_before_publication(client, test_user):
-    company = csv_store.add_company({"name": "Review Company"})
-    csv_store.update_user(
+    company = store.add_company({"name": "Review Company"})
+    store.update_user(
         test_user["user"]["id"],
         {"role": "company_admin", "company_id": company["id"]},
     )
@@ -36,9 +36,9 @@ async def test_company_admin_submission_requires_review_before_publication(clien
     )
     assert submitted.status_code == 201
     assert submitted.json()["status"] == "pending"
-    assert csv_store.list_policies_by_company(company["id"]) == []
+    assert store.list_policies_by_company(company["id"]) == []
 
-    csv_store.update_user(test_user["user"]["id"], {"role": "superadmin"})
+    store.update_user(test_user["user"]["id"], {"role": "superadmin"})
     reviewed = await client.patch(
         f"/api/insurer/submissions/{submitted.json()['id']}/review",
         json={"status": "approved", "review_notes": "Catalog data verified"},
@@ -46,7 +46,7 @@ async def test_company_admin_submission_requires_review_before_publication(clien
     )
     assert reviewed.status_code == 200
     assert reviewed.json()["status"] == "approved"
-    published = csv_store.get_policy(reviewed.json()["policy_id"])
+    published = store.get_policy(reviewed.json()["policy_id"])
     assert published is not None
     assert published["company_id"] == company["id"]
 
@@ -65,7 +65,7 @@ async def test_admin_routes_reject_regular_users(client, test_user):
 
 @pytest.mark.asyncio
 async def test_admin_csv_upload_validates_and_imports_catalog_rows(client, test_user):
-    csv_store.update_user(test_user["user"]["id"], {"role": "superadmin"})
+    store.update_user(test_user["user"]["id"], {"role": "superadmin"})
     upload = await client.post(
         "/api/admin/policies/upload",
         content=(

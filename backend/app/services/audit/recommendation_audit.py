@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from app import csv_store
+from app.db import store
 
 
 _PROFILE_FIELDS = (
@@ -59,7 +59,7 @@ class RecommendationAuditService:
             confidence_score = (
                 round(sum(confidences) / len(confidences), 4) if confidences else None
             )
-        return csv_store.add_recommendation_audit(
+        return store.add_recommendation_audit(
             int(profile["id"]),
             {
                 "timestamp": timestamp,

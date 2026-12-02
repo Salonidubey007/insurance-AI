@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from app import csv_store
+from app.db import store
 from app.schemas.risk import PolicyRiskRequest, PolicyRiskResult
 from app.schemas.advisory import ProfileRiskResult
 from app.risk_engine import assess_policy_risk
@@ -23,7 +23,7 @@ async def assess_policy_affordability(
     policy_id: int,
     current_user: dict = Depends(get_current_active_user),
 ):
-    policy = csv_store.get_policy(policy_id)
+    policy = store.get_policy(policy_id)
     if not policy:
         raise HTTPException(status_code=404, detail="Policy not found")
     if not policy.get("is_active", True):
@@ -52,7 +52,7 @@ async def assess(
     individual risk factors, and a plain-English verdict.
     """
     # Fetch the policy from CSV store
-    policy = csv_store.get_policy(request.policy_id)
+    policy = store.get_policy(request.policy_id)
     if not policy:
         raise HTTPException(status_code=404, detail="Policy not found")
     if not policy.get("is_active", True):

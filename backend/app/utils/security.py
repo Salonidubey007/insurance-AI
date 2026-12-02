@@ -53,7 +53,7 @@ def verify_token(token: str) -> TokenData:
         user_id: int = payload.get("sub")
         email: str = payload.get("email")
         role: str = payload.get("role")
-        if user_id is None:
+        if user_id is None or payload.get("type") != "access":
             raise ValueError("Invalid token")
         return TokenData(user_id=user_id, email=email, role=role)
     except JWTError:

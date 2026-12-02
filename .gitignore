@@ -59,7 +59,7 @@ coverage.xml
 *.log
 backend/uvicorn.log
 
-# ── Data (CSV data is seeded — keep schema, not runtime data) ─────────────────
+# ── Legacy CSV data and local runtime database ────────────────────────────────
 backend/data/local/
 # backend/data/*.csv   # uncomment to also ignore seeded CSVs
 

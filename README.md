@@ -21,11 +21,11 @@ Insure AI/
 │   │   ├── models/            # Data models
 │   │   ├── ml/                # ML recommendation models
 │   │   ├── recommender.py     # HLV & actuarial calculation engine
-│   │   ├── csv_store.py       # CSV-based data persistence
+│   │   ├── db/                 # SQLAlchemy engine, models, sessions, and store
 │   │   ├── config.py          # Settings (reads from .env)
 │   │   └── main.py            # FastAPI app entrypoint
-│   ├── data/                  # Seed CSV data (policies, users)
-│   ├── tests/                 # Pytest test suite (39 tests)
+│   ├── data/                  # Demo policies and legacy CSV import data
+│   ├── tests/                 # Pytest test suite
 │   └── requirements.txt
 │
 ├── frontend/                  # React + TypeScript + MUI frontend
@@ -117,8 +117,9 @@ The GitHub Actions workflow builds the React frontend into the backend deploymen
 ```bash
 cd backend
 venv\Scripts\python.exe -m pytest tests -v
-# 39 tests covering HLV, scoring, fraud detection, recommendations
 ```
+
+For the focused QA suite, manual test matrix, safe local Postman collection, and current known gaps, see [the QA test plan](./docs/INSUREAI_QA_TEST_PLAN.md). The Postman collection defaults to `http://127.0.0.1:8000`; do not run it against production.
 
 ---
 
@@ -130,11 +131,41 @@ venv\Scripts\python.exe -m pytest tests -v
 | `AZURE_OPENAI_API_KEY` | Azure OpenAI API key | _(empty)_ |
 | `AZURE_OPENAI_DEPLOYMENT` | Model deployment name | `insurance-copilot` |
 | `SECRET_KEY` | JWT signing secret (must be changed!) | demo key |
-| `DATABASE_URL` | SQLite or PostgreSQL async URL | SQLite |
+| `DATABASE_URL` | Synchronous SQLAlchemy URL; required on Azure and must use `mssql+pyodbc` | `sqlite:///./data/local/insureai.db` locally |
+| `INSUREAI_DATA_DIR` | Optional directory containing legacy CSV files for one-time import | `backend/data/local` |
 | `CORS_ORIGINS` | Allowed frontend origins | `localhost:3000` |
 | `CF_WEIGHT` / `CB_WEIGHT` | Collaborative / Content-Based filter weights | 0.6 / 0.4 |
 
 > **Azure OpenAI is optional.** When credentials are absent, the AI Copilot and Scam Detector fall back to deterministic rule-based responses.
+
+### Database persistence
+
+The backend now stores users, policies, companies, feedback, submissions, audit entries, and feature records in SQLAlchemy tables. Local development uses SQLite at `backend/data/local/insureai.db`. On Azure App Service, `DATABASE_URL` is required and must point to Azure SQL; startup fails rather than silently using SQLite if it is missing or points to a different database engine.
+
+At startup, SQLAlchemy creates missing tables and available legacy CSV files are imported once into corresponding empty tables. The importer does not modify or delete the source CSVs. Set `INSUREAI_DATA_DIR` to the directory containing the old CSVs if they are not in `backend/data/local`. Configure `DATABASE_URL` in Azure App Service **before** startup so the first import targets Azure SQL. The current Azure SQL connection uses SQL authentication through `mssql+pyodbc`; the App Service needs `pyodbc`, the Microsoft ODBC Driver, and network/firewall access to the SQL server. Keep the connection string and password in App Service settings or Key Vault, never in `.env.example` or committed code.
+
+The app's first startup needs permission to create tables and indexes. After the schema is initialized, restrict the runtime database account to the permissions the app requires. `create_all` creates missing tables but does not migrate existing table definitions; schema changes later need a deliberate migration process.
+
+#### Configure the deployed App Service
+
+1. In Azure SQL, note the server FQDN and database name. Configure SQL authentication for the application, and allow the App Service's outbound IP addresses through the SQL server firewall (or use a private network).
+2. In **App Service → Settings → Environment variables**, add `DATABASE_URL` with this format. URL-encode special characters in the login or password:
+
+   ```text
+   mssql+pyodbc://<sql-login>:<url-encoded-password>@<server>.database.windows.net:1433/<database>?driver=ODBC+Driver+18+for+SQL+Server&Encrypt=yes&TrustServerCertificate=no
+   ```
+
+   Store the real value in Azure settings or a Key Vault reference. Do not put it in this repository.
+3. If the old CSV files still exist, make them accessible to the app before the first DB startup. Set `INSUREAI_DATA_DIR` to their folder. The previous Azure `/tmp` location is ephemeral, so copy any needed CSVs to persistent storage before redeploying.
+4. Restart/deploy the app. Startup creates the tables and imports available CSV data once into empty tables. Confirm startup succeeded, then check in Azure SQL Query Editor:
+
+   ```sql
+   SELECT name FROM sys.tables ORDER BY name;
+   SELECT COUNT(*) AS user_count FROM dbo.users;
+   SELECT TOP (10) id, email, created_at FROM dbo.users ORDER BY id DESC;
+   ```
+
+The Azure SQL connection has not been tested from the deployed App Service yet. It will only connect after the server firewall/network, SQL login, ODBC driver, and `DATABASE_URL` are configured correctly.
 
 ---
 

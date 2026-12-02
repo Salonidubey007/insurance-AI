@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 
-from app import csv_store
+from app.db import store
 from app.api.deps import get_current_active_user
 from app.api.recommendations import get_recommendations
 from app.schemas.recommendation import RecommendationRequest
@@ -19,8 +19,8 @@ async def download_insurance_dna_report(
         RecommendationRequest(top_k=5),
         current_user,
     )
-    with csv_store.LOCK:
-        previous_reports = csv_store.list_dna_reports(int(current_user["id"]))
+    with store.LOCK:
+        previous_reports = store.list_dna_reports(int(current_user["id"]))
         version = max(
             (int(report.get("version") or 0) for report in previous_reports),
             default=0,
@@ -35,7 +35,7 @@ async def download_insurance_dna_report(
             recommendation,
             metadata,
         )
-        csv_store.add_dna_report(int(current_user["id"]), metadata)
+        store.add_dna_report(int(current_user["id"]), metadata)
     return Response(
         content=pdf,
         media_type="application/pdf",

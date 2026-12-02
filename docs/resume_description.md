@@ -1,9 +1,10 @@
 # InsureAI demo overview
 
-InsureAI is a local insurance recommendation prototype with a React and
-TypeScript frontend and a Python FastAPI backend. It stores accounts, policy
-catalogue entries, and feedback in ordinary CSV files under
-`backend/data/local/`.
+InsureAI is an insurance recommendation prototype with a React and TypeScript
+frontend and a Python FastAPI backend. It stores accounts, policy catalogue
+entries, feedback, and related records through SQLAlchemy, using SQLite locally
+and supporting Azure SQL through `DATABASE_URL`. Existing local CSV data can be
+imported once at startup into empty tables.
 
 The recommendation demo ranks the bundled sample policies using a user's
 insurance goal, estimated affordability, and each policy's claim settlement

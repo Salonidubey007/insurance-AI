@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from app import csv_store
+from app.db import store
 from app.api.deps import get_current_active_user
 from app.recommender import recommend
 from app.services.audit.recommendation_audit import RecommendationAuditService
@@ -152,7 +152,7 @@ async def submit_journey(
     journey_data = journey.model_dump(exclude_unset=True)
     selected_policy = None
     if journey.policy_id is not None:
-        selected_policy = csv_store.get_policy(journey.policy_id)
+        selected_policy = store.get_policy(journey.policy_id)
         if selected_policy is None or not selected_policy.get("is_active", True):
             raise HTTPException(status_code=404, detail="Selected policy not found")
         allowed_categories = {
@@ -242,7 +242,7 @@ async def submit_journey(
 
     recommendations = recommend(
         user=profile,
-        policies=csv_store.list_policies(),
+        policies=store.list_policies(),
         top_k=20,
         category_override=category,
         subcategory_override=preferred_subcategory,

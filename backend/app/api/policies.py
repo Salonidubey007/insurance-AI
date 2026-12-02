@@ -1,7 +1,7 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field
-from app import csv_store
+from app.db import store
 from app.schemas.policy import PolicyCreate, PolicyResponse
 from app.api.deps import get_current_active_user, get_admin_user
 
@@ -20,7 +20,7 @@ async def list_policies(
     limit: int = Query(20, ge=1, le=100),
     current_user: dict = Depends(get_current_active_user),
 ):
-    policies = [p for p in csv_store.list_policies() if p["is_active"]]
+    policies = [p for p in store.list_policies() if p["is_active"]]
     if category:
         policies = [p for p in policies if p["category"].casefold() == category.casefold()]
     if company_id is not None:
@@ -37,7 +37,7 @@ async def get_policy(
     policy_id: int,
     current_user: dict = Depends(get_current_active_user),
 ):
-    policy = csv_store.get_policy(policy_id)
+    policy = store.get_policy(policy_id)
     if not policy:
         raise HTTPException(status_code=404, detail="Policy not found")
     return policy
@@ -60,7 +60,7 @@ async def create_policy(
     data: PolicyCreate,
     actor: dict = Depends(get_admin_user),
 ):
-    return csv_store.add_policy(data.model_dump())
+    return store.add_policy(data.model_dump())
 
 
 @router.put("/{policy_id}", response_model=PolicyResponse)
@@ -69,10 +69,10 @@ async def update_policy(
     data: PolicyCreate,
     actor: dict = Depends(get_admin_user),
 ):
-    policy = csv_store.get_policy(policy_id)
+    policy = store.get_policy(policy_id)
     if not policy:
         raise HTTPException(status_code=404, detail="Policy not found")
-    updated = csv_store.update_policy(policy_id, data.model_dump())
+    updated = store.update_policy(policy_id, data.model_dump())
     return updated
 
 
@@ -81,10 +81,10 @@ async def delete_policy(
     policy_id: int,
     actor: dict = Depends(get_admin_user),
 ):
-    policy = csv_store.get_policy(policy_id)
+    policy = store.get_policy(policy_id)
     if not policy:
         raise HTTPException(status_code=404, detail="Policy not found")
-    csv_store.delete_policy(policy_id)
+    store.delete_policy(policy_id)
 
 
 class PolicyAnalyzeRequest(BaseModel):

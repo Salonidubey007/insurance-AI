@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
-from app.csv_store import initialize_store
+from app.db.store import initialize_store
 from app.middleware.logging import LoggingMiddleware
 from app.api import (
     auth, users, policies, recommendations, chat, feedback, search, risk,
@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
     """Startup / shutdown lifecycle."""
     logger.info("InsureAI API starting up...")
     initialize_store()
-    logger.info("Local CSV data is ready.")
+    logger.info("Database is ready.")
     yield
     logger.info("InsureAI API shutting down.")
 

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from typing import Any
 
-from app import csv_store
+from app.db import store
 from app.api.deps import get_current_active_user
 from app.api.recommendations import get_recommendations
 from app.schemas.recommendation import RecommendationRequest
@@ -34,7 +34,7 @@ async def simulate_family_impact(
         recommendation,
         request.scenario_b_total_coverage,
     )
-    csv_store.add_impact_simulation(
+    store.add_impact_simulation(
         int(current_user["id"]),
         result,
     )

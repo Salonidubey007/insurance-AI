@@ -1,4 +1,5 @@
--- InsureAI Database Schema
+-- Legacy relational schema reference. Runtime tables are created from
+-- backend/app/db/models.py by SQLAlchemy; this script is not executed at startup.
 
 CREATE TABLE IF NOT EXISTS companies (
     id SERIAL PRIMARY KEY,

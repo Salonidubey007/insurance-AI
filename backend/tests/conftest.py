@@ -1,20 +1,25 @@
-"""Shared fixtures for the CSV-backed API tests."""
+"""Shared fixtures for API tests backed by isolated temporary databases."""
 import pytest_asyncio
 from httpx import AsyncClient, ASGITransport
-from app import csv_store
 from app.config import get_settings
+from app.db.database import configure_database, get_database_url
+from app.db.store import initialize_store
 from app.main import app
 
 
 @pytest_asyncio.fixture
 async def client(tmp_path, monkeypatch):
-    monkeypatch.setattr(csv_store, "DATA_DIR", tmp_path / "local")
+    database_path = tmp_path / "insureai-test.db"
+    configure_database(f"sqlite:///{database_path.as_posix()}")
     monkeypatch.setattr(get_settings(), "EMAIL_OTP_REQUIRED", False)
-    csv_store.initialize_store()
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as test_client:
-        yield test_client
+    initialize_store(legacy_data_dir=tmp_path / "legacy")
+    try:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as test_client:
+            yield test_client
+    finally:
+        configure_database(get_database_url())
 
 
 @pytest_asyncio.fixture

@@ -1,10 +1,10 @@
 import pytest
 
-from app import csv_store
+from app.db import store
 
 
 def _create_policy(name: str, **overrides):
-    return csv_store.add_policy({
+    return store.add_policy({
         "policy_name": name,
         "provider": "Provider",
         "category": "Life Insurance",
@@ -76,7 +76,7 @@ async def test_comparison_returns_complete_fields_and_preserves_zero_csr(client,
 @pytest.mark.asyncio
 async def test_comparison_rejects_duplicate_and_cross_category_policies(client, test_user):
     life = _create_policy("Life Plan")
-    motor = csv_store.add_policy({
+    motor = store.add_policy({
         "policy_name": "Motor Plan",
         "provider": "Provider",
         "category": "Motor Insurance",

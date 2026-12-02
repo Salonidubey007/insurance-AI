@@ -2,7 +2,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app import csv_store
+from app.db import store
 from app.api.deps import get_admin_user, get_company_admin_user
 from app.schemas.insurer import (
     InsurerSubmissionResponse,
@@ -24,7 +24,7 @@ async def list_submissions(
     company_id = actor.get("company_id") if actor.get("role") == "company_admin" else None
     if actor.get("role") == "company_admin" and not company_id:
         raise HTTPException(status_code=403, detail="Your account is not linked to a company")
-    return csv_store.list_insurer_submissions(company_id=company_id, status=status)
+    return store.list_insurer_submissions(company_id=company_id, status=status)
 
 
 @router.post(
@@ -45,22 +45,22 @@ async def submit_policy(
         raise HTTPException(status_code=403, detail="A company must be linked to the submission")
     if actor.get("role") == "company_admin" and data.company_id not in (None, company_id):
         raise HTTPException(status_code=403, detail="You can only submit policies for your company")
-    if not csv_store.get_company(int(company_id)):
+    if not store.get_company(int(company_id)):
         raise HTTPException(status_code=404, detail="Company not found")
     if data.policy_id is not None:
-        policy = csv_store.get_policy(data.policy_id)
+        policy = store.get_policy(data.policy_id)
         if not policy:
             raise HTTPException(status_code=404, detail="Policy not found")
         if policy.get("company_id") != int(company_id):
             raise HTTPException(status_code=403, detail="You can only modify your company's policies")
 
-    record = csv_store.add_insurer_submission(
+    record = store.add_insurer_submission(
         submitted_by_user_id=int(actor["id"]),
         company_id=int(company_id),
         policy_data=data.model_dump(exclude={"policy_id", "company_id"}),
         policy_id=data.policy_id,
     )
-    csv_store.add_audit_log(
+    store.add_audit_log(
         actor_user_id=int(actor["id"]),
         action="submit_policy",
         entity_type="insurer_submission",
@@ -80,7 +80,7 @@ async def review_submission(
     actor: dict = Depends(get_admin_user),
 ):
     try:
-        submission = csv_store.review_insurer_submission(
+        submission = store.review_insurer_submission(
             submission_id,
             review.status,
             review.review_notes,
@@ -90,7 +90,7 @@ async def review_submission(
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     if submission is None:
         raise HTTPException(status_code=404, detail="Submission not found")
-    csv_store.add_audit_log(
+    store.add_audit_log(
         actor_user_id=int(actor["id"]),
         action=f"review_{review.status}",
         entity_type="insurer_submission",
@@ -106,9 +106,9 @@ async def get_provider_insights(actor: dict = Depends(get_company_admin_user)):
     if not company_id:
         raise HTTPException(status_code=403, detail="Your account is not linked to an insurance provider")
     
-    company = csv_store.get_company(int(company_id))
-    policies = csv_store.list_policies(company_id=int(company_id))
-    submissions = csv_store.list_insurer_submissions(company_id=int(company_id))
+    company = store.get_company(int(company_id))
+    policies = store.list_policies(company_id=int(company_id))
+    submissions = store.list_insurer_submissions(company_id=int(company_id))
     
     active = [p for p in policies if p.get("is_active")]
     categories = {}

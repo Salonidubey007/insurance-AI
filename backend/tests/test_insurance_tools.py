@@ -1,6 +1,6 @@
 import pytest
 
-from app import csv_store
+from app.db import store
 from app.services.fraud.fraud_detector import FraudDetector
 from app.services.recommendation_confidence import RecommendationConfidenceService
 
@@ -93,14 +93,14 @@ async def test_fraud_check_persists_result_without_raw_message(client, test_user
 
     assert response.status_code == 200
     assert response.json()["risk_level"] == "High"
-    checks = csv_store.list_fraud_checks(test_user["user"]["id"])
+    checks = store.list_fraud_checks(test_user["user"]["id"])
     assert checks[0]["check_type"] == "message_screen"
     assert "message" not in checks[0]
 
 
 @pytest.mark.asyncio
 async def test_policy_consistency_check_disclaims_issuer_verification(client, test_user):
-    provider = csv_store.list_policies()[0]["provider"]
+    provider = store.list_policies()[0]["provider"]
     response = await client.post(
         "/api/fraud/verify-policy",
         json={
@@ -148,7 +148,7 @@ async def test_family_impact_compares_current_cover_with_hlv_target(client, test
     assert data["scenario_a"]["coverage_gap"] > 0
     assert data["scenario_b"]["coverage_gap"] == 0
     assert data["scenario_b_source"] == "existing_hlv_target_not_a_policy_quote"
-    assert csv_store.list_impact_simulations(test_user["user"]["id"])
+    assert store.list_impact_simulations(test_user["user"]["id"])
 
 
 @pytest.mark.asyncio
@@ -167,7 +167,7 @@ async def test_insurance_dna_report_downloads_pdf_and_versions_metadata(client, 
     assert response.content.startswith(b"%PDF")
     assert response.headers["x-report-version"] == "1"
     assert second_response.headers["x-report-version"] == "2"
-    reports = csv_store.list_dna_reports(test_user["user"]["id"])
+    reports = store.list_dna_reports(test_user["user"]["id"])
     assert [report["version"] for report in reports] == [2, 1]
 
 
@@ -195,7 +195,7 @@ async def test_recommendation_request_persists_privacy_filtered_audit(client, te
     assert data["assumptions_used"] == data["inflation_assumptions"]
     assert data["why_recommended"]
     assert "hashed_password" not in data["recommendations"][0]
-    audit = csv_store.list_recommendation_audits(test_user["user"]["id"])[0]
+    audit = store.list_recommendation_audits(test_user["user"]["id"])[0]
     assert audit["final_ranked_policies"] == [
         item["policy_id"] for item in data["recommendations"]
     ]

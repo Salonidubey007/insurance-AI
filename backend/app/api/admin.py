@@ -5,7 +5,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import ValidationError
 
-from app import csv_store
+from app.db import store
 from app.api.deps import get_admin_user
 from app.schemas.admin import AdminRoleUpdate, AdminUserResponse
 from app.schemas.policy import PolicyCreate
@@ -22,7 +22,7 @@ async def list_users(_: dict = Depends(get_admin_user)):
             key: user.get(key)
             for key in ("id", "email", "full_name", "role", "company_id", "is_active", "created_at")
         }
-        for user in csv_store.list_users()
+        for user in store.list_users()
     ]
 
 
@@ -37,12 +37,12 @@ async def update_user_role(
     if update.role == "company_admin":
         if update.company_id is None:
             raise HTTPException(status_code=422, detail="A company is required for a company admin")
-        if not csv_store.get_company(update.company_id):
+        if not store.get_company(update.company_id):
             raise HTTPException(status_code=404, detail="Company not found")
     elif update.company_id is not None:
         raise HTTPException(status_code=422, detail="A company can only be assigned to a company admin")
 
-    updated = csv_store.update_user(
+    updated = store.update_user(
         user_id,
         {
             "role": update.role,
@@ -51,7 +51,7 @@ async def update_user_role(
     )
     if updated is None:
         raise HTTPException(status_code=404, detail="User not found")
-    csv_store.add_audit_log(
+    store.add_audit_log(
         actor_user_id=int(actor["id"]),
         action="update_user_role",
         entity_type="user",
@@ -66,10 +66,10 @@ async def update_user_role(
 
 @router.get("/analytics")
 async def get_admin_analytics(_: dict = Depends(get_admin_user)):
-    policies = csv_store.list_policies()
-    users = csv_store.list_users()
-    companies = csv_store.list_companies()
-    submissions = csv_store.list_insurer_submissions(status="pending")
+    policies = store.list_policies()
+    users = store.list_users()
+    companies = store.list_companies()
+    submissions = store.list_insurer_submissions(status="pending")
     active_policies = [p for p in policies if p.get("is_active")]
     
     # Category popularity
@@ -156,8 +156,8 @@ async def upload_policies_csv(
     if not policies:
         raise HTTPException(status_code=422, detail="CSV contains no policy rows")
 
-    imported = csv_store.add_policies(policies)
-    csv_store.add_audit_log(
+    imported = store.add_policies(policies)
+    store.add_audit_log(
         actor_user_id=int(actor["id"]),
         action="import_policies",
         entity_type="policy_catalog",
@@ -171,8 +171,8 @@ async def upload_policies_csv(
 async def get_platform_analytics(
     _: dict = Depends(get_admin_user),
 ):
-    users = csv_store.list_users()
-    policies = csv_store.list_policies()
+    users = store.list_users()
+    policies = store.list_policies()
 
     # Category popularity from catalog
     cat_counts: dict[str, int] = {}
