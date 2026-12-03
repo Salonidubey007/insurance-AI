@@ -26,3 +26,5 @@ gunicorn==26.0.0
 
 pytest==8.3.3
 pytest-asyncio==0.24.0
+
+pyodbc==5.2.0
